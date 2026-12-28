@@ -1,0 +1,247 @@
+
+/* Full-screen desk background. */
+.auth-page {
+  min-height: 100vh;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 30px 20px;
+
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+
+/* Main card containing both panels. */
+.auth-card {
+  width: 100%;
+  max-width: 900px;
+  min-height: 570px;
+
+  display: flex;
+  overflow: hidden;
+
+  background: #ffffff;
+  border-radius: 25px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+}
+
+/* Left panel takes 46% of the card. */
+.auth-brand-panel {
+  flex: 0 0 46%;
+  position: relative;
+  overflow: hidden;
+  color: #ffffff;
+  background: #061c48;
+}
+
+/* Fill the entire left panel with the staircase image. */
+.auth-brand-background {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+
+/* Add a subtle blue overlay over the image. */
+.auth-brand-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    160deg,
+    rgba(0, 35, 95, 0.12),
+    rgba(0, 12, 42, 0.5)
+  );
+}
+
+/* Keep branding content above the background layers. */
+.auth-brand-content {
+  position: relative;
+  z-index: 1;
+
+  height: 100%;
+  min-height: 570px;
+  padding: 38px;
+
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+/* Logo sizing. */
+.auth-logo {
+  width: 210px;
+  max-width: 100%;
+  height: 65px;
+  object-fit: contain;
+  object-position: left center;
+}
+
+/* Left panel heading and description. */
+.auth-brand-message {
+  max-width: 330px;
+  margin-bottom: 15px;
+}
+
+.auth-brand-message h2 {
+  font-size: 31px;
+  font-weight: 700;
+  line-height: 1.25;
+  margin-bottom: 16px;
+}
+
+.auth-brand-message p {
+  color: #c3d1e8;
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+/* Small tagline with the growth icon. */
+.auth-brand-tagline {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 25px;
+
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.auth-brand-tagline i {
+  color: #35d6a0;
+  font-size: 23px;
+}
+
+/* Right panel takes the remaining 54%. */
+.auth-form-panel {
+  flex: 1;
+  padding: 48px 40px;
+
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+
+  background: rgba(255, 255, 255, 0.96);
+}
+
+/* Form heading. */
+.auth-heading {
+  text-align: center;
+  margin-bottom: 28px;
+}
+
+.auth-heading h2 {
+  color: #1765e8;
+  font-size: 30px;
+  font-weight: 700;
+  margin-bottom: 7px;
+}
+
+.auth-heading p {
+  color: #7c8798;
+  font-size: 13px;
+  margin-bottom: 0;
+}
+
+/* Keep the form from becoming excessively wide. */
+.auth-form {
+  width: 100%;
+}
+
+/* Input labels. */
+.auth-form .form-label {
+  color: #283449;
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: 7px;
+}
+
+/* Input styling. */
+.auth-input {
+  min-height: 44px;
+  border: 1px solid #dce2eb;
+  border-radius: 8px;
+  font-size: 14px;
+  padding: 10px 13px;
+}
+
+.auth-input:focus {
+  border-color: #3478ed;
+  box-shadow: 0 0 0 3px rgba(52, 120, 237, 0.12);
+}
+
+/* Primary action button. */
+.auth-submit-btn {
+  min-height: 45px;
+  margin-top: 8px;
+
+  color: #ffffff;
+  background: #1765e8;
+  border: none;
+  border-radius: 8px;
+
+  font-weight: 600;
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.auth-submit-btn:hover {
+  color: #ffffff;
+  background: #0d52c5;
+  transform: translateY(-1px);
+}
+
+/* Login/Register switching text. */
+.auth-switch-text {
+  text-align: center;
+  color: #737d8d;
+  font-size: 13px;
+  margin: 24px 0 0;
+}
+
+.auth-switch-text a {
+  color: #1765e8;
+  font-weight: 600;
+  text-decoration: none;
+  margin-left: 5px;
+}
+
+.auth-switch-text a:hover {
+  text-decoration: underline;
+}
+
+/* Tablet and mobile layout. */
+@media (max-width: 767px) {
+  .auth-page {
+    padding: 20px 14px;
+  }
+
+  .auth-card {
+    max-width: 480px;
+    min-height: auto;
+  }
+
+  /* Hide the branding illustration on smaller screens. */
+  .auth-brand-panel {
+    display: none;
+  }
+
+  /* Let the form occupy the entire card width. */
+  .auth-form-panel {
+    width: 100%;
+    padding: 40px 28px;
+  }
+
+  .auth-heading h2 {
+    font-size: 27px;
+  }
+}
+
+/* Smaller mobile screens. */
+@media (max-width: 400px) {
+  .auth-form-panel {
+    padding: 32px 20px;
+  }
+}
