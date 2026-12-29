@@ -1,62 +1,68 @@
-import profile from "/src/assets/profile.png";
-import title from "../assets/head.png";
-
-import { useNavigate } from "react-router-dom";
+import { useLocation } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 
 function Header() {
-  // Inside Header:
-  const { user, logout } = useAuth();
-  const navigate = useNavigate();
+  const { logout } = useAuth();
+  const location = useLocation();
 
-  // Call this when the user clicks Logout.
-  const handleLogout = () => {
-    logout();
-    navigate("/login", { replace: true });
+  const getPageTitle = (pathname) => {
+    switch (pathname) {
+      case "/":
+        return "Dashboard";
+      case "/jobOppurtunities":
+        return "Job Opportunities";
+      case "/applications":
+        return "Applications";
+      case "/interviews":
+        return "Interviews";
+      case "/follow-ups":
+        return "Follow-ups";
+      case "/resumes":
+        return "Resumes";
+      case "/preparations":
+        return "Preparations";
+      case "/reports":
+        return "Reports";
+      default:
+        return "Overview";
+    }
   };
-  return (
-    <div className="text-white d-flex align-items-center h-100 justify-content-between ">
-      <h1
-        className="ps-2 brand-title"
-        style={{
-          fontFamily: "Verdana, 'Times New Roman , Times, serif'",
-          fontWeight: "500",
-        }}
-      >
-        JobTrack
-      </h1>
-      {/* S:\learn\JobTrack\jobtrack\src\assets */}
-      {/* <img 
-    src="your-header-image.jpg" 
-    alt="Header Banner" 
-    class="w-100 h-100 object-fit-cover"
-    style="object-position: center;"
-  > */}
-      {/* <img
-        src={title}
-        alt="Header Banner"
-        className="  object-fit-cover"
-        style={{ objectPosition: "center" }}
-      /> */}
 
-      <div className="d-flex align-items-center">
-        <i className="bi bi-bell pe-3"></i>
-        <div
-          className="rounded rounded-5 border me-3 bg-white"
-          style={{ width: "45px", height: "45px" }}
-        >
-          <img
-            src={profile}
-            alt="profile image"
-            style={{ width: "45px", height: "45px" }}
-          />
-        </div>
-        <h6>{user?.fullName}</h6>
+  return (
+    <div className="d-flex justify-content-between align-items-center py-1">
+      {/* Left: Active Page Title */}
+      <div className="d-flex align-items-center gap-2">
         <button
-          onClick={handleLogout}
-          className="btn btn-warning text-black fw-bold"
+          type="button"
+          className="btn btn-light btn-sm border d-md-none"
+          aria-label="Toggle sidebar"
         >
-          Logout
+          <i className="bi bi-list fs-5"></i>
+        </button>
+        <h5 className="mb-0 fw-bold text-dark">
+          {getPageTitle(location.pathname)}
+        </h5>
+      </div>
+
+      {/* Right: Quick Actions & Logout */}
+      <div className="d-flex align-items-center gap-3">
+        {/* Notifications Bell (Optional) */}
+        <button
+          type="button"
+          className="btn btn-light btn-sm rounded-circle border position-relative"
+          title="Notifications"
+        >
+          <i className="bi bi-bell text-secondary"></i>
+        </button>
+
+        {/* Logout Button */}
+        <button
+          type="button"
+          onClick={logout}
+          className="btn btn-outline-danger btn-sm d-flex align-items-center gap-1 fw-semibold"
+        >
+          <i className="bi bi-box-arrow-right"></i>
+          <span>Logout</span>
         </button>
       </div>
     </div>
