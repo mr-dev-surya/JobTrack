@@ -157,39 +157,6 @@ public class JobOpportunityController {
         return ResponseEntity.ok(apiResponse);
     }
 
-
-    // Searches the logged-in user's opportunities with pagination.
-    @GetMapping("/search")
-    public ResponseEntity<ApiResponse<Page<JobOpportunityResponse>>> searchOpportunities( @RequestParam(required = false) String keyword,
-            @RequestParam(defaultValue = "0") int page,@RequestParam(defaultValue = "5") int size,
-
-            Authentication authentication) {
-
-        // Identify the logged-in user from the JWT.
-        Long userId = getCurrentUserId(authentication);
-
-        // Call the service to search and paginate opportunities.
-        Page<JobOpportunityResponse> response =
-                jobOpportunityService.searchOpportunities(
-                        userId,
-                        keyword,
-                        page,
-                        size
-                );
-
-        // Wrap the paginated result in the standard API response.
-        ApiResponse<Page<JobOpportunityResponse>> apiResponse =
-                new ApiResponse<>(
-                        true,
-                        "Job opportunities retrieved successfully",
-                        response,
-                        HttpStatus.OK.value()
-                );
-
-        return ResponseEntity.ok(apiResponse);
-    }
-
-
     // Searches and filters the logged-in user's opportunities.
     @GetMapping("/search")
     public ResponseEntity<ApiResponse<Page<JobOpportunityResponse>>> searchOpportunities(@RequestParam(required = false) String keyword,@RequestParam(required = false) String status,
