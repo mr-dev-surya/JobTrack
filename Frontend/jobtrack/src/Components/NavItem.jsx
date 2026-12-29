@@ -1,20 +1,25 @@
 import { NavLink } from "react-router-dom";
 
-function NavItem(props) {
+function NavItem({ title, path, icon, isExpanded }) {
   return (
-    <div className="" style={{ marginBottom: "1px" }}>
+    <li className="mb-2">
       <NavLink
-        to={props.path}
-        end={props.path === "/"}
+        to={path}
+        title={!isExpanded ? title : ""}
         className={({ isActive }) =>
-          `d-block p-2 rounded text-white text-decoration-none nav-item-link ${
-            isActive ? "bg-primary " : ""
+          `d-flex align-items-center text-decoration-none rounded-2 py-2 ${
+            isExpanded ? "px-3 gap-3" : "justify-content-center px-0"
+          } ${
+            isActive
+              ? "bg-primary text-white fw-semibold"
+              : "text-light text-opacity-75"
           }`
         }
       >
-        {props.title}
+        <i className={`bi ${icon} fs-5`}></i>
+        {isExpanded && <span className="text-nowrap">{title}</span>}
       </NavLink>
-    </div>
+    </li>
   );
 }
 
