@@ -28,6 +28,8 @@ function JobOppurtunities() {
   const [totalPage, setTotalPage] = useState(0);
   const [keyword, setKeyword] = useState("");
   const [status, setStatus] = useState("");
+  const [refresh, setRefresh] = useState(0);
+  const [selectedJob, setSelectedJob] = useState(null);
 
   const perPage = 3;
 
@@ -56,26 +58,46 @@ function JobOppurtunities() {
     };
 
     fetchOpportunities();
-  }, [currentPage, keyword, status]);
-  const handleAddJob = (newjob) => {
-    setJob((prevjob) => [...prevjob, newjob]);
-    setModal(false);
-  };
+  }, [currentPage, keyword, status, refresh]);
 
-  const getStatusBadge = (status) => {
-    switch (status) {
-      case "Applied":
-        return "text-primary";
-      case "Interview":
-        return "text-warning";
-      case "Offer":
-        return "text-success";
-      case "Rejected":
-        return "text-danger";
-      case "Saved":
-        return "text-primary-emphasis";
+  const getStatusConfig = (status) => {
+    switch (status?.toUpperCase()) {
+      case "APPLIED":
+        return {
+          icon: "bi-send-fill",
+          color: "text-primary",
+          label: "APPLIED",
+        };
+      case "INTERVIEW":
+        return {
+          icon: "bi-calendar-event-fill",
+          color: "text-warning-emphasis",
+          label: "INTERVIEW",
+        };
+      case "OFFER":
+        return {
+          icon: "bi-check-circle-fill",
+          color: "text-success",
+          label: "OFFER",
+        };
+      case "REJECTED":
+        return {
+          icon: "bi-x-circle-fill",
+          color: "text-danger",
+          label: "REJECTED",
+        };
+      case "SAVED":
+        return {
+          icon: "bi-bookmark-fill",
+          color: "text-info-emphasis",
+          label: "SAVED",
+        };
       default:
-        return "text-secondary";
+        return {
+          icon: "bi-circle-fill",
+          color: "text-secondary",
+          label: status,
+        };
     }
   };
 
@@ -85,9 +107,15 @@ function JobOppurtunities() {
     } catch (error) {}
   }
 
-  const indexOfLastItem = currentPage * perPage;
-  const indexOfFirstItem = indexOfLastItem - perPage;
-  const filterjob = job.slice(indexOfFirstItem, indexOfLastItem);
+  const handleAddJob = () => {
+    setRefresh((prev) => prev + 1);
+    setModal(false);
+  };
+
+  const handleEditOpportunity = (selectedOpportunity) => {
+    setSelectedJob(selectedOpportunity);
+    setModal(true);
+  };
 
   return (
     <div className="p-2">
@@ -119,16 +147,29 @@ function JobOppurtunities() {
               type="search"
               placeholder="Search by job title or company"
               className="form-control border-start-0 ps-0 py-1 shadow-none"
+              value={keyword}
+              onChange={(e) => {
+                setKeyword(e.target.value);
+                setCurrentPage(1);
+              }}
             />
           </div>
 
           {/* Dynamic Select Dropdown */}
-          <select className="form-select w-auto py-1">
-            {statusOptions.map((option) => (
-              <option key={option.id} value={option.value}>
-                {option.label}
-              </option>
-            ))}
+          <select
+            className="form-select w-auto py-1"
+            value={status}
+            onChange={(e) => {
+              setStatus(e.target.value);
+              setCurrentPage(1);
+            }}
+          >
+            <option value="">All Statuses</option>
+            <option value="SAVED">SAVED</option>
+            <option value="APPLIED">APPLIED</option>
+            <option value="INTERVIEW">INTERVIEW</option>
+            <option value="OFFER">OFFER</option>
+            <option value="REJECTED">REJECTED</option>
           </select>
           <select className="form-select w-auto py-1">
             {locationOptions.map((option) => (
@@ -137,7 +178,15 @@ function JobOppurtunities() {
               </option>
             ))}
           </select>
-          <button type="button" className=" btn btn-secondary text-nowrap">
+          <button
+            type="button"
+            className=" btn btn-secondary text-nowrap"
+            onClick={() => {
+              setKeyword("");
+              setStatus("");
+              setCurrentPage(1);
+            }}
+          >
             <i className="bi bi-arrow-repeat pe-2"></i>Clear Filters
           </button>
         </form>
@@ -156,30 +205,58 @@ function JobOppurtunities() {
             </tr>
           </thead>
           <tbody>
-            {filterjob.length > 0 ? (
-              filterjob.map((job, index) => {
+            {loading ? (
+              <tr>
+                <td colSpan="7" className="text-center fw-semibold">
+                  Loading Opportunities....
+                </td>
+              </tr>
+            ) : error ? (
+              <tr>
+                <td colSpan="7" className="text-center text-danger fw-semibold">
+                  {error}
+                </td>
+              </tr>
+            ) : job.length === 0 ? (
+              <tr>
+                <td colSpan="7" className="text-center fw-semibold">
+                  No job opportunities found. Start by adding one!
+                </td>
+              </tr>
+            ) : (
+              job.map((job, index) => {
                 return (
                   <tr key={job.id}>
-                    <td>{indexOfFirstItem + index + 1}</td>
-                    <td>{job.role}</td>
-                    <td>{job.company}</td>
+                    <td>{(currentPage - 1) * 3 + index + 1}</td>
+                    <td>{job.jobTitle}</td>
+                    <td>{job.companyName}</td>
                     <td>{job.location}</td>
                     <td>{job.savedOn}</td>
-                    <td className={getStatusBadge(job.status)}>{job.status}</td>
+                    <td>
+                      {(() => {
+                        const config = getStatusConfig(job.status);
+                        return (
+                          <span
+                            className={`d-inline-flex align-items-center gap-2 fw-semibold ${config.color}`}
+                          >
+                            <i className={`bi ${config.icon}`}></i>
+                            <span>{config.label}</span>
+                          </span>
+                        );
+                      })()}
+                    </td>
+
                     <td>
                       <i className="bi bi-eye-fill text-primary me-3"></i>
-                      <i className="bi bi-pencil-square text-success me-3"></i>
+                      <i
+                        className="bi bi-pencil-square text-success me-3"
+                        onClick={() => handleEditOpportunity(job)}
+                      ></i>
                       <i className="bi bi-trash3 text-danger"></i>
                     </td>
                   </tr>
                 );
               })
-            ) : (
-              <tr>
-                <td colSpan="7" className="text-center fw-bold py-3">
-                  No Record Found
-                </td>
-              </tr>
             )}
           </tbody>
         </table>
@@ -196,10 +273,10 @@ function JobOppurtunities() {
         <div>
           <OppurtunitiesModal
             onClose={() => {
-              console.log("closeclicked iiin ");
               setModal(false);
             }}
             onAddjob={handleAddJob}
+            selectedJob={selectedJob}
           />
         </div>
       )}
