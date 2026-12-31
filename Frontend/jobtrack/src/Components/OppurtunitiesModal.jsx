@@ -1,6 +1,8 @@
-import { useState } from "react";
+import axios from "axios";
+import { useEffect, useState } from "react";
+import { saveOpportunity } from "../services/jobOpportunityService";
 
-function OppurtunitiesModal({ onClose, onAddjob }) {
+function OppurtunitiesModal({ onClose, onAddjob, selectedJob }) {
   const [title, setTitle] = useState("");
   const [company, setCompany] = useState("");
   const [location, setLocation] = useState("");
@@ -8,9 +10,45 @@ function OppurtunitiesModal({ onClose, onAddjob }) {
   const [url, setUrl] = useState("");
   const [salaryMin, setSalaryMin] = useState("");
   const [salaryMax, setSalaryMax] = useState("");
+  const [status, setStatus] = useState("");
+
+  const [saving, setSaving] = useState(false);
+  const [apiError, setApiError] = useState("");
 
   // State to store field-specific error messages
   const [errors, setErrors] = useState({});
+
+  useEffect(() => {
+    console.log(" saved " + selectedJob.status);
+    if (selectedJob) {
+      // Populate the form using the selected opportunity.
+      setTitle(selectedJob.jobTitle || "");
+      setCompany(selectedJob.companyName || "");
+      setLocation(selectedJob.location || "");
+      setDesc(selectedJob.description || "");
+      setUrl(selectedJob.jobUrl || "");
+
+      // Convert numeric values to strings for controlled inputs.
+      setSalaryMin(selectedJob.salaryMin ?? "");
+      setSalaryMax(selectedJob.salaryMax ?? "");
+      // Load the existing status when editing an opportunity.
+      setStatus(selectedJob.status || "SAVED");
+    } else {
+      // Clear the form when opening Add mode.
+      setTitle("");
+      setCompany("");
+      setLocation("");
+      setDesc("");
+      setUrl("");
+      setSalaryMin("");
+      setSalaryMax("");
+      setStatus("SAVED");
+    }
+
+    // Clear old validation and API errors when switching modes.
+    setErrors({});
+    setApiError("");
+  }, [selectedJob]);
 
   function validateForm() {
     const newErrors = {};
@@ -53,38 +91,61 @@ function OppurtunitiesModal({ onClose, onAddjob }) {
     return Object.keys(newErrors).length === 0;
   }
 
-  function handleAddOppurtunity(e) {
+  async function handleAddOppurtunity(e) {
     e.preventDefault();
+    setSaving(true);
+    setErrors({});
+    setApiError("");
 
     // Stop submission if validation fails
-    if (!validateForm()) return;
+    if (!validateForm()) {
+      setSaving(false);
+      return;
+    }
 
-    const newJob = {
-      id: Date.now(),
-      role: title.trim(),
-      company: company.trim(),
-      location: location.trim(),
-      desc: desc.trim(),
-      url: url.trim(),
-      savedOn: new Date().toLocaleDateString("en-GB"),
-      status: "Saved",
-      salaryMin: salaryMin ? Number(salaryMin) : 0,
-      salaryMax: salaryMax ? Number(salaryMax) : 0,
-    };
+    try {
+      const newJob = {
+        jobTitle: title.trim(),
+        companyName: company.trim(),
+        location: location.trim(),
+        description: desc.trim(),
+        jobUrl: url.trim(),
+        salaryMin: salaryMin === "" ? null : Number(salaryMin),
+        salaryMax: salaryMax === "" ? null : Number(salaryMax),
+        status: status.trim(),
+      };
 
-    onAddjob(newJob);
+      const response = await saveOpportunity(newJob);
+      onAddjob(response);
+      setSaving(false);
+    } catch (error) {
+      setApiError(
+        error.response?.data?.message ||
+          "Unable to save the opportunity. Please try again.",
+      );
+    } finally {
+      setSaving(false);
+    }
     onClose();
   }
 
   return (
-    <div className="modal d-block" style={{ background: "rgba(0, 0, 0, 0.7)" }}>
+    <div
+      className="modal d-block"
+      style={{ background: "rgba(0, 0, 0, 0.7)", backdropFilter: "blur(1px)" }}
+    >
       <div
         className="modal-dialog modal-dialog-centered"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="modal-content px-2">
-          <div className="modal-header d-flex justify-content-between">
-            <h5 className="modal-title">Add Opportunities</h5>
+        <div className="modal-content border-0 shadow-lg  overflow-hidden">
+          <div
+            className="modal-header d-flex justify-content-between w-100"
+            style={{ background: "rgba(12, 29, 74, 0.92)" }}
+          >
+            <h5 className="modal-title text-white">
+              {selectedJob ? "Edit Opportunity" : "Add Opportunities"}
+            </h5>
             <h4>
               <i className="bi bi-x-lg close-dialog" onClick={onClose}></i>
             </h4>
@@ -156,14 +217,16 @@ function OppurtunitiesModal({ onClose, onAddjob }) {
 
               {/* Job Description */}
               <div className="mb-2">
-                <label className="form-label">Job Description</label>
-                <input
-                  type="text"
+                <label className="form-label fw-semibold small">
+                  Job Description
+                </label>
+                <textarea
+                  rows="2"
                   value={desc}
                   onChange={(e) => setDesc(e.target.value)}
                   className="form-control"
                   placeholder="Enter Job Description"
-                />
+                ></textarea>
               </div>
 
               {/* Job Posting URL */}
@@ -209,22 +272,42 @@ function OppurtunitiesModal({ onClose, onAddjob }) {
                     placeholder="Maximum"
                   />
                 </div>
+                {selectedJob && (
+                  <div>
+                    <label className="form-labe">Status</label>
+                    <select
+                      className="form-select"
+                      value={status}
+                      onChange={(e) => setStatus(e.target.value)}
+                    >
+                      <option value="SAVED">SAVED</option>
+                      <option value="APPLIED">APPLIED</option>
+                      <option value="INTERVIEW">INTERVIEW</option>
+                      <option value="OFFER">OFFER</option>
+                      <option value="REJECTED">REJECTED</option>
+                    </select>
+                  </div>
+                )}
                 {errors.salary && (
                   <div className="text-danger small mt-1">{errors.salary}</div>
                 )}
               </div>
             </div>
 
-            <div className="modal-footer">
+            <div className="modal-footer ">
               <button
-                className="btn btn-secondary px-3"
+                className="btn btn-secondary px-3 fw-semibold"
                 onClick={onClose}
                 type="button"
               >
                 Cancel
               </button>
-              <button className="btn btn-primary px-3" type="submit">
-                Save
+              <button
+                className="btn btn-primary px-3 fw-semibold"
+                type="submit"
+                disabled={saving}
+              >
+                {saving ? "Saving..." : selectedJob ? "Update" : "Saves"}
               </button>
             </div>
           </form>
