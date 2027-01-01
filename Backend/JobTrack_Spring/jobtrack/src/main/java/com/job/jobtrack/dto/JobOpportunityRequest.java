@@ -49,4 +49,6 @@ public class JobOpportunityRequest {
 
         return salaryMax.compareTo(salaryMin) >= 0;
     }
+
+    private String status;
 }
