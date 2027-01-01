@@ -1,6 +1,9 @@
 import axios from "axios";
 import { useEffect, useState } from "react";
-import { saveOpportunity } from "../services/jobOpportunityService";
+import {
+  saveOpportunity,
+  updateOpportunity,
+} from "../services/jobOpportunityService";
 
 function OppurtunitiesModal({ onClose, onAddjob, selectedJob }) {
   const [title, setTitle] = useState("");
@@ -19,7 +22,6 @@ function OppurtunitiesModal({ onClose, onAddjob, selectedJob }) {
   const [errors, setErrors] = useState({});
 
   useEffect(() => {
-    console.log(" saved " + selectedJob.status);
     if (selectedJob) {
       // Populate the form using the selected opportunity.
       setTitle(selectedJob.jobTitle || "");
@@ -114,9 +116,15 @@ function OppurtunitiesModal({ onClose, onAddjob, selectedJob }) {
         salaryMax: salaryMax === "" ? null : Number(salaryMax),
         status: status.trim(),
       };
+      console.log(status);
 
-      const response = await saveOpportunity(newJob);
-      onAddjob(response);
+      if (selectedJob) {
+        const updateResponse = await updateOpportunity(selectedJob.id, newJob);
+        onAddjob(updateResponse);
+      } else {
+        const response = await saveOpportunity(newJob);
+        onAddjob(response);
+      }
       setSaving(false);
     } catch (error) {
       setApiError(
@@ -307,7 +315,7 @@ function OppurtunitiesModal({ onClose, onAddjob, selectedJob }) {
                 type="submit"
                 disabled={saving}
               >
-                {saving ? "Saving..." : selectedJob ? "Update" : "Saves"}
+                {saving ? "Saving..." : selectedJob ? "Update" : "Save"}
               </button>
             </div>
           </form>
