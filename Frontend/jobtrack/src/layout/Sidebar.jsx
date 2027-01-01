@@ -6,6 +6,7 @@ import logo from "/src/assets/logo.png";
 function Sidebar({ isExpanded, onToggle }) {
   const { user } = useAuth();
 
+  // Navigation menu items.
   const navitem = [
     { id: "1", title: "Dashboard", path: "/", icon: "bi-grid-1x2-fill" },
     {
@@ -13,19 +14,13 @@ function Sidebar({ isExpanded, onToggle }) {
       title: "Job Opportunities",
       path: "/jobOppurtunities",
       icon: "bi-briefcase-fill",
-      //<i class="bi bi-list-task"></i>
     },
-    {
-      id: "3",
-      title: "Applications",
-      path: "/applications",
-      icon: "bi-file-earmark-check-fill",
-    },
+    // { id: "3", title: "Applications", path: "/applications", icon: "bi-file-earmark-check-fill" },
     {
       id: "4",
       title: "Interviews",
       path: "/interviews",
-      icon: "bi bi-list-task",
+      icon: "bi-person-workspace",
     },
     { id: "5", title: "Follow-ups", path: "/follow-ups", icon: "bi-bell-fill" },
     {
@@ -45,43 +40,58 @@ function Sidebar({ isExpanded, onToggle }) {
 
   return (
     <div
-      className="h-100 d-flex flex-column justify-content-between p-3"
-      style={{ backgroundColor: "#0f172a" }}
+      className="h-100 d-flex flex-column justify-content-between"
+      style={{ backgroundColor: "#0f172a", padding: "12px" }}
     >
-      {/* Top: Brand Logo + Collapse Button */}
+      {/* Top section: Logo and toggle button. */}
       <div>
         <div
           className={`d-flex align-items-center pb-3 mb-3 border-bottom border-light border-opacity-10 ${
             isExpanded ? "justify-content-between" : "justify-content-center"
           }`}
         >
-          <div className="d-flex align-items-center gap-2 overflow-hidden">
-            <div
-              className="d-flex align-items-center justify-content-center rounded-2 text-white flex-shrink-0"
-              style={{ width: "36px", height: "36px" }}
-            >
-              <img src={logo} alt="" />
-            </div>
-            {isExpanded && (
-              <span className="fs-5 fw-bold text-white text-nowrap">
-                JobTrack
-              </span>
-            )}
+          {/* Keep the logo visible in both sidebar states. */}
+          <div
+            className="d-flex align-items-center justify-content-center flex-shrink-0"
+            style={{ width: "42px", height: "42px" }}
+          >
+            <img
+              src={logo}
+              alt="JobTrack logo"
+              style={{ width: "100%", height: "100%", objectFit: "contain" }}
+            />
           </div>
 
+          {/* Show the brand name only when expanded. */}
           {isExpanded && (
-            <button
-              type="button"
-              onClick={onToggle}
-              className="btn btn-sm btn-outline-light border-0"
-              title="Collapse sidebar"
-            >
-              <i className="bi bi-chevron-left"></i>
-            </button>
+            <span className="fs-5 fw-bold text-white text-nowrap ms-2 me-auto">
+              JobTrack
+            </span>
           )}
+
+          {/* Toggle button stays separate from the logo. */}
+          <button
+            type="button"
+            onClick={onToggle}
+            className={`btn btn-sm text-white border-0 flex-shrink-0 ${
+              isExpanded ? "" : "mt-2"
+            }`}
+            title={isExpanded ? "Collapse sidebar" : "Expand sidebar"}
+            style={{
+              width: "32px",
+              height: "32px",
+              padding: 0,
+            }}
+          >
+            <i
+              className={`bi ${
+                isExpanded ? "bi-chevron-left" : "bi-chevron-right"
+              }`}
+            ></i>
+          </button>
         </div>
 
-        {/* Navigation List */}
+        {/* Navigation menu. */}
         <nav>
           <ul className="list-unstyled ps-0 mb-0">
             {navitem.map((item) => (
@@ -97,7 +107,7 @@ function Sidebar({ isExpanded, onToggle }) {
         </nav>
       </div>
 
-      {/* Bottom: User Profile */}
+      {/* Bottom section: User profile. */}
       <div
         className={`d-flex align-items-center pt-3 border-top border-light border-opacity-10 ${
           !isExpanded ? "justify-content-center" : ""
