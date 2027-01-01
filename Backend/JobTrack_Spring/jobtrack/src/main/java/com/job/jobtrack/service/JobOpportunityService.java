@@ -1,4 +1,3 @@
-
 package com.job.jobtrack.service;
 
 import com.job.jobtrack.dto.JobOpportunityRequest;
@@ -117,6 +116,7 @@ public class JobOpportunityService {
         opportunity.setJobUrl(request.getJobUrl());
         opportunity.setSalaryMin(request.getSalaryMin());
         opportunity.setSalaryMax(request.getSalaryMax());
+        opportunity.setStatus(request.getStatus());
 
         // Save the updated entity.
         JobOpportunity updatedOpportunity =
@@ -142,41 +142,6 @@ public class JobOpportunityService {
 
         jobOpportunityRepository.save(opportunity);
     }
-
-
-    // Searches opportunities by keyword with pagination.
-    public Page<JobOpportunityResponse> searchOpportunities(
-            Long userId,
-            String keyword,
-            int page,
-            int size) {
-
-        // Reject invalid pagination values.
-        if (page < 0 || size <= 0 || size > 100) {
-            throw new IllegalArgumentException(
-                    "Invalid page or size. Page must be non-negative and size must be between 1 and 100."
-            );
-        }
-
-        // Sort results by oldest saved opportunity first.
-        Pageable pageable = PageRequest.of(
-                page,
-                size,
-                Sort.by(Sort.Direction.ASC, "savedOn")
-        );
-
-        // Call the repository search query.
-        Page<JobOpportunity> opportunities =
-                jobOpportunityRepository.searchOpportunities(
-                        userId,
-                        keyword == null ? "" : keyword.trim(),
-                        pageable
-                );
-
-        // Convert each entity into a response DTO while preserving pagination.
-        return opportunities.map(this::mapToResponse);
-    }
-
 
     // Searches opportunities using keyword, status and pagination.
     public Page<JobOpportunityResponse> searchOpportunities(
